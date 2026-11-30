@@ -114,7 +114,7 @@ async function main() {
     await new Promise((res, rej) => { ws.addEventListener('open', res, { once: true }); ws.addEventListener('error', rej, { once: true }); });
     const cdp = crearCliente(ws);
     await cdp.enviar('Page.enable'); await cdp.enviar('Runtime.enable'); await cdp.enviar('Network.enable');
-    await cdp.enviar('Network.setBlockedURLs', { urls: ['*firebaseio.com*', '*firebasedatabase.app*', '*firebaseapp.com*', '*gstatic.com*', '*googleapis.com*'] });
+    await cdp.enviar('Network.setBlockedURLs', { urls: ['*firebaseio.com*', '*firebasedatabase.app*', '*firebaseapp.com*', '*gstatic.com*', '*googleapis.com*', '*cdn.jsdelivr.net*'] });
     await cdp.enviar('Emulation.setDeviceMetricsOverride', { width: 1400, height: 950, deviceScaleFactor: 1, mobile: false });
     await cdp.enviar('Page.navigate', { url: 'file:///' + PAGINA.replace(/\\/g, '/') });
     await dormir(4500);
@@ -133,6 +133,23 @@ async function main() {
     console.log('Archivo: ' + PAGINA);
     if (montar !== 'ok') throw new Error('No se pudo montar: ' + montar);
 
+    const logo = JSON.parse(await evaluar(cdp, `JSON.stringify({
+      esDataUri: String(LOGO_EMBEBIDO || '').indexOf('data:image/jpeg;base64,') === 0,
+      pesa: String(LOGO_EMBEBIDO || '').length,
+      precargado: LOGO_PRECARGADO.complete && LOGO_PRECARGADO.naturalWidth > 0
+    })`));
+    console.log('\n0) El logo va dentro del archivo (sin internet)');
+    revisar(logo.esDataUri, 'LOGO_EMBEBIDO es un data URI JPEG (' + logo.pesa + ' caracteres)');
+    revisar(logo.precargado, 'el logo precargado sale del archivo, sin pedirlo al CDN');
+    const canvasLogo = await evaluar(cdp, `(function () {
+      try {
+        var cv = document.createElement('canvas'); cv.width = 10; cv.height = 10;
+        cv.getContext('2d').drawImage(LOGO_PRECARGADO, 0, 0, 10, 10);
+        return cv.toDataURL('image/png').indexOf('data:image/png') === 0;
+      } catch (e) { return 'error: ' + e.message; }
+    })()`);
+    revisar(canvasLogo === true, 'el logo embebido también se dibuja en el comprobante de pago (sin CORS)');
+
     console.log('\n1) Imprimir un contrato existente');
     await evaluar(cdp, `(function () { generarVistaImpresion('cli-1', 'con-1'); return 1; })()`);
     const llego = await esperarA(cdp, 'window.__printLlamado > 0', 5000);
@@ -142,12 +159,14 @@ async function main() {
         printLlamado: window.__printLlamado,
         logoCompleto: img ? img.complete : null,
         logoAncho: img ? img.naturalWidth : null,
+        logoEsDataUri: img ? String(img.src).indexOf('data:image/jpeg;base64,') === 0 : false,
         claseImprimiendo: document.body.classList.contains('imprimiendo'),
         titulo: document.title
       });
     })()`));
     revisar(llego && estado.printLlamado === 1, 'window.print() se llamó una vez');
     revisar(estado.logoCompleto === true && estado.logoAncho > 0, 'el logo ya estaba cargado al imprimir (naturalWidth=' + estado.logoAncho + ')');
+    revisar(estado.logoEsDataUri === true, 'la hoja imprime el logo incrustado, sin pedirlo a internet');
     revisar(estado.claseImprimiendo === true, 'el body lleva la clase "imprimiendo" para el CSS de impresión');
     revisar(/^Contrato - /.test(estado.titulo), 'el título del documento es el del contrato');
 
