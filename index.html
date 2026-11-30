@@ -878,11 +878,20 @@
         .hoja-contrato .barra-inferior .marca { color: #ffffff; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; font-size: 9px; }
         @media print {
             @page { margin: 10mm; size: A4; }
-            .sidebar, .menu, .filtros-container, .header-actions, .sync-status, .seccion-header, .mosaico-footer, .modal, .notificacion, .calendario-container, .leyenda-calendario, .calendario-nav, .calendario-grid, .form-acciones, .credito-footer, .pantalla-login, .user-box, .btn-toggle-filtros { display: none !important; }
-            body { background: white !important; color: black !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; }
-            .main-content { padding: 0 !important; margin: 0 !important; overflow: visible !important; height: auto !important; background: white !important; }
-            .seccion { display: block !important; padding: 0 !important; margin: 0 !important; }
-            #impresion-contenedor { display: block !important; padding: 0 !important; margin: 0 !important; background: white !important; }
+            /* ── @CSS-IMPRESION (30/11/2026) ────────────────────────────────
+               SOLO se imprime la hoja del contrato. Antes la app completa seguía
+               en el flujo de impresión: la .app-container mide 100vh (una hoja)
+               y el contrato quedaba en la SEGUNDA página. Como los fondos oscuros
+               no se imprimen, la primera hoja salía "en blanco" (texto blanco
+               sobre papel blanco) y parecía que el documento no se encontraba.
+               La clase `imprimiendo` la pone generarVistaImpresion solo en ese
+               momento, así que Ctrl+P fuera de ese flujo no cambia. */
+            body.imprimiendo { background: #ffffff !important; color: #000000 !important; overflow: visible !important; padding: 0 !important; margin: 0 !important; }
+            body.imprimiendo .app-container,
+            body.imprimiendo .modal,
+            body.imprimiendo .panel-lateral,
+            body.imprimiendo .notificacion { display: none !important; }
+            body.imprimiendo #impresion-contenedor { display: block !important; padding: 0 !important; margin: 0 !important; background: #ffffff !important; }
             .hoja-contrato .seccion, .hoja-contrato .caja-financiera, .hoja-contrato .firma-seccion { page-break-inside: avoid; }
         }
         @media (min-width: 769px) { .btn-mobile-menu { display: none !important; } .mobile-overlay { display: none !important; } .btn-toggle-filtros { display: none !important; } }
@@ -2903,15 +2912,16 @@ input:focus, select:focus, textarea:focus {
                     </div>
                 </div>
                 <div class="version-card">
-                    <h3><i class="fas fa-info-circle"></i> Información de la versión <span class="version-badge">v5.2.0</span></h3>
+                    <h3><i class="fas fa-info-circle"></i> Información de la versión <span class="version-badge">v5.2.1</span></h3>
                     <div class="version-info">
                         <div class="version-info-item"><div class="label">Nombre</div><div class="valor">Registro PDA</div></div>
-                        <div class="version-info-item"><div class="label">Versión</div><div class="valor">5.2.0</div></div>
+                        <div class="version-info-item"><div class="label">Versión</div><div class="valor">5.2.1</div></div>
                         <div class="version-info-item"><div class="label">Fecha de lanzamiento</div><div class="valor">Actual</div></div>
                         <div class="version-info-item"><div class="label">Estado</div><div class="valor" style="color:var(--color-verde);">● Estable</div></div>
                     </div>
                     <div class="changelog-section">
-                        <h4><i class="fas fa-code-branch"></i> Novedades en esta versión (v5.2.0)</h4>
+                        <h4><i class="fas fa-code-branch"></i> Novedades en esta versión (v5.2.1)</h4>
+                        <div class="changelog-item"><div class="changelog-icono"><i class="fas fa-print"></i></div><div class="changelog-contenido"><div class="changelog-titulo">Imprimir el contrato: completo, en la primera hoja y con el logo</div><div class="changelog-desc">Al terminar de registrar un contrato y mandarlo a imprimir enseguida, el asistente de impresión abría con una <strong>hoja vacía delante</strong> (la aplicación entera se colaba en la impresión y ocupaba la primera página) y el <strong>logo no aparecía</strong> hasta recargar. Ahora se imprime <strong>solo la hoja del contrato</strong>, se espera a que el logo esté cargado antes de abrir el asistente, y el contrato recién guardado <strong>ya no desaparece de la lista</strong> mientras la nube confirma el guardado.</div></div></div>
                         <div class="changelog-item"><div class="changelog-icono"><i class="fas fa-database"></i></div><div class="changelog-contenido"><div class="changelog-titulo">Contratos y pagos en registros propios</div><div class="changelog-desc">Los contratos viven ahora en <strong>contratos/</strong> y cada pago o cargo en <strong>movimientos/</strong>, separado del cliente. Un conflicto en el teléfono o las notas del cliente ya no puede bloquear un pago. Los movimientos no se borran: se anulan con estado y auditoría. Durante la transición se sigue guardando también la copia anidada, así la v5.1.0 puede volver a leer los datos.</div></div></div>
                         <div class="changelog-item"><div class="changelog-icono"><i class="fas fa-bolt"></i></div><div class="changelog-contenido"><div class="changelog-titulo">Sincronización en tiempo real: los cambios llegan solos</div><div class="changelog-desc">La app está suscrita a los clientes, contratos y movimientos: cuando otra PC guarda un pago, un contrato o un cliente, el cambio llega en segundos sin pulsar “Cargar desde la nube”. Si no hay internet, el estado dice “Sin conexión · copia local” y no se hace pasar por datos al día.</div></div></div>
                         <div class="changelog-item"><div class="changelog-icono"><i class="fas fa-cloud-download-alt"></i></div><div class="changelog-contenido"><div class="changelog-titulo">Corregido: el aviso de “Cargar desde la nube” tenía las respuestas invertidas</div><div class="changelog-desc">El aviso que ofrecía <strong>sincronizar antes de cargar</strong> hacía lo contrario: al pulsar <strong>Aceptar</strong> no sincronizaba y seguía al descarte; solo <strong>Cancelar</strong> sincronizaba. Ahora <strong>Aceptar sincroniza</strong> (respeta versiones y, si hay conflicto, se detiene para que lo resuelvas) y <strong>Cancelar</strong> es el único camino para cargar de todos modos. El descarte advierte cuántos cambios locales se van a perder. Esto evita que un pago guardado solo en la PC se borre al cargar la nube.</div></div></div>
@@ -3036,8 +3046,8 @@ input:focus, select:focus, textarea:focus {
         /* ═══════════════════════════════════════════════════════════ */
         /* @JS-CONFIG — Configuración y constantes globales             */
         /* ═══════════════════════════════════════════════════════════ */
-        var VERSION = '5.2.0';
-        var BUILD_APP = '2026-10-29.5';
+        var VERSION = '5.2.1';
+        var BUILD_APP = '2026-11-30.1';
         var DOMINIO_CORREO_PERMITIDO = '';
         var PROVEEDOR_LOGIN = 'google.com';
         var CLAVE_PENDIENTES_OUTBOX = '__pda_outbox_pendientes__';
@@ -5372,6 +5382,19 @@ input:focus, select:focus, textarea:focus {
            Es solo lectura: no escribe nada. */
         var hidratandoF2 = null;
         var escuchaF2Activa = false;
+        /* ── @JS-F2-PENDIENTES (30/11/2026) ──────────────────────────────
+           Contratos que se acaban de guardar y todavía no están en contratos/.
+           La hidratación F2 NO puede pisar la copia local con una foto vieja de
+           la nube: al guardar un contrato nuevo y mandarlo a imprimir enseguida,
+           la hidratación lo borraba de clientes[].contratos y la app decía
+           "Contrato no encontrado". Esta marca se pone al empezar la escritura
+           y se quita cuando Firebase confirma. */
+        var contratosF2Pendientes = {};
+        function contratoLocalMasNuevoQueNube(local, nube) {
+            var fLocal = String((local && (local._fechaModificacion || local._fechaCreacion)) || '');
+            var fNube = String((nube && (nube._fechaModificacion || nube._fechaCreacion)) || '');
+            return fLocal !== '' && (fNube === '' || fLocal > fNube);
+        }
 
         function aArrayF2(obj) {
             if (!obj) return [];
@@ -5404,14 +5427,23 @@ input:focus, select:focus, textarea:focus {
 
                 (clientes || []).forEach(function(c) {
                     if (!c || !c.id) return;
-                    var lista = (contratosPorCliente[c.id] || []).slice();
-                    lista.sort(function(a, b) {
+                    var enNube = (contratosPorCliente[c.id] || []).slice();
+                    enNube.sort(function(a, b) {
                         var fa = String(a.fechaContrato || a.fechaEvento || '');
                         var fb = String(b.fechaContrato || b.fechaEvento || '');
                         return fa === fb ? String(a.id).localeCompare(String(b.id)) : fa.localeCompare(fb);
                     });
+                    var locales = Array.isArray(c.contratos) ? c.contratos.slice() : [];
+                    var localesPorId = {};
+                    locales.forEach(function(co) { if (co && co.id) localesPorId[co.id] = co; });
+                    var enNubePorId = {};
+                    enNube.forEach(function(co) { if (co && co.id) enNubePorId[co.id] = co; });
 
-                    c.contratos = lista.map(function(co) {
+                    var resultado = enNube.map(function(co) {
+                        /* Manda la copia local si su escritura a la nube sigue en
+                           vuelo o si es MÁS RECIENTE que la que ya está en F2. */
+                        var local = localesPorId[co.id];
+                        if (local && (contratosF2Pendientes[co.id] || contratoLocalMasNuevoQueNube(local, co))) return local;
                         var copia = Object.assign({}, co);
                         var movs = (movimientosPorContrato[co.id] || []).slice();
                         movs.sort(function(a, b) {
@@ -5427,6 +5459,15 @@ input:focus, select:focus, textarea:focus {
                         });
                         return copia;
                     });
+
+                    /* Contratos que solo viven en local: se conservan si nunca se
+                       han migrado (recién creados) o si su subida está pendiente.
+                       Antes se perdían en cuanto la nube devolvía una foto sin ellos. */
+                    locales.forEach(function(co) {
+                        if (!co || !co.id || enNubePorId[co.id]) return;
+                        if (contratosF2Pendientes[co.id] || !co._migrado) resultado.push(co);
+                    });
+                    c.contratos = resultado;
                 });
 
                 normalizarRegistros();
@@ -5476,6 +5517,9 @@ input:focus, select:focus, textarea:focus {
 
         async function sincronizarContratoF2(clienteId, contrato) {
             if (!database || !contrato || !contrato.id) return false;
+            /* Mientras esta escritura esté en vuelo (o si falla), la hidratación
+               F2 debe respetar la copia local. Ver @JS-F2-PENDIENTES. */
+            contratosF2Pendientes[contrato.id] = true;
             try {
                 const refCo = database.ref('contratos/' + contrato.id);
                 const snapCo = await refCo.once('value');
@@ -5512,9 +5556,13 @@ input:focus, select:focus, textarea:focus {
                     }
                 }
                 console.log('🧩 [F2] contrato ' + contrato.id + ' sincronizado (' + items.length + ' movimientos)');
+                delete contratosF2Pendientes[contrato.id];
                 return true;
             } catch (e) {
                 console.warn('No se pudo sincronizar F2 el contrato ' + (contrato && contrato.id) + ':', e);
+                /* La marca de pendiente se queda puesta A PROPÓSITO: la copia local
+                   sigue siendo la buena y la hidratación no debe borrarla hasta que
+                   la escritura a contratos/ se complete. Ver @JS-F2-PENDIENTES. */
                 return false;
             }
         }
@@ -10724,11 +10772,60 @@ input:focus, select:focus, textarea:focus {
             const cont = document.getElementById('impresion-contenedor');
             cont.innerHTML = html;
             cont.style.display = 'block';
+            /* La clase `imprimiendo` es la que le dice al CSS de impresión que
+               oculte la app y deje SOLO esta hoja (ver @CSS-IMPRESION). */
+            document.body.classList.add('imprimiendo');
             const ot = document.title;
             document.title = 'Contrato - ' + c.nombre;
-            window.print();
-            setTimeout(function() { cont.style.display = 'none'; document.title = ot; }, 500);
-            mostrarNotificacion('Enviando a impresión...', 'info');
+            mostrarNotificacion('Preparando la impresión...', 'info');
+            esperarImpresionLista(cont).then(function() {
+                try { window.print(); }
+                catch (error) { console.warn('No se pudo abrir el asistente de impresión:', error); }
+                finally {
+                    setTimeout(function() {
+                        cont.style.display = 'none';
+                        document.body.classList.remove('imprimiendo');
+                        document.title = ot;
+                    }, 500);
+                }
+            });
+        }
+
+        /* ─── @JS-IMPRESION-LISTA (30/11/2026) ───────────────────────────
+           El logo de la hoja se carga por internet. Si se llama a window.print()
+           en el mismo instante en que se arma el documento, el asistente de
+           impresión lo fotografía SIN el logo: Jorge tenía que cerrar, recargar
+           con F5 y volver a imprimir para que apareciera. Aquí se espera a que
+           las imágenes de la hoja estén cargadas y a que el navegador pinte un
+           par de cuadros. Si algo no carga (sin internet), se continúa después
+           de 2.5 s para que la impresión nunca se quede colgada. */
+        function esperarImpresionLista(contenedor) {
+            const esperas = [];
+            const imagenes = contenedor ? contenedor.querySelectorAll('img') : [];
+            for (let i = 0; i < imagenes.length; i++) {
+                (function(img) {
+                    if (img.complete && img.naturalWidth > 0) return;
+                    esperas.push(new Promise(function(resolver) {
+                        let terminado = false;
+                        const terminar = function() { if (terminado) return; terminado = true; clearTimeout(reloj); resolver(); };
+                        const reloj = setTimeout(terminar, 2500);
+                        img.addEventListener('load', terminar, { once: true });
+                        img.addEventListener('error', terminar, { once: true });
+                    }));
+                })(imagenes[i]);
+            }
+            if (document.fonts && document.fonts.ready) esperas.push(document.fonts.ready.catch(function() {}));
+            return Promise.all(esperas).then(function() {
+                return new Promise(function(resolver) {
+                    let resuelto = false;
+                    const terminar = function() { if (resuelto) return; resuelto = true; resolver(); };
+                    /* Dos cuadros para que el navegador pinte la hoja ya armada.
+                       El reloj es por si la pestaña está en segundo plano (ahí
+                       requestAnimationFrame no corre y la impresión se colgaría). */
+                    requestAnimationFrame(function() { requestAnimationFrame(terminar); });
+                    setTimeout(terminar, 150);
+                });
+            });
         }
 
         /* ─── LOGIN ─── */
