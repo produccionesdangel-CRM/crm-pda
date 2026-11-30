@@ -845,7 +845,13 @@
         .hoja-contrato .titulo-doc { text-align: center; padding-bottom: 8px; border-bottom: 1.5px solid #000000; margin-bottom: 4px; }
         .hoja-contrato .titulo-doc h1 { font-size: 18px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #000000; margin-bottom: 2px; }
         .hoja-contrato .titulo-doc .sub { font-size: 10px; color: #666666; letter-spacing: 1px; }
-        .hoja-contrato .seccion { display: flex; flex-direction: column; gap: 6px; }
+        /* ── @CSS-IMPRESION-TEXTO (30/11/2026) ──────────────────────────
+           La regla general `.seccion { animation: fadeIn 0.3s }` también caía
+           en las secciones del contrato. Al esperar al logo antes de imprimir,
+           el asistente capturaba la hoja a media animación y el texto salía
+           casi blanco (Jorge lo vio el 30/11). La hoja impresa nunca debe
+           animarse: su texto tiene que estar al 100 % desde el primer cuadro. */
+        .hoja-contrato .seccion { display: flex; flex-direction: column; gap: 6px; animation: none; }
         .hoja-contrato .seccion-titulo { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #000000; padding-bottom: 3px; border-bottom: 1px solid #cccccc; }
         .hoja-contrato .grid-datos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 20px; }
         .hoja-contrato .grid-datos.col-3 { grid-template-columns: repeat(3, 1fr); }
@@ -892,6 +898,14 @@
             body.imprimiendo .panel-lateral,
             body.imprimiendo .notificacion { display: none !important; }
             body.imprimiendo #impresion-contenedor { display: block !important; padding: 0 !important; margin: 0 !important; background: #ffffff !important; }
+            /* Ninguna animación ni transición debe alcanzar la hoja impresa:
+               si el navegador la fotografía a media animación, el texto sale
+               casi transparente (ver @CSS-IMPRESION-TEXTO). */
+            body.imprimiendo *,
+            body.imprimiendo *::before,
+            body.imprimiendo *::after { animation: none !important; transition: none !important; }
+            body.imprimiendo .hoja-contrato,
+            body.imprimiendo .hoja-contrato * { opacity: 1 !important; }
             .hoja-contrato .seccion, .hoja-contrato .caja-financiera, .hoja-contrato .firma-seccion { page-break-inside: avoid; }
         }
         @media (min-width: 769px) { .btn-mobile-menu { display: none !important; } .mobile-overlay { display: none !important; } .btn-toggle-filtros { display: none !important; } }
@@ -2912,15 +2926,16 @@ input:focus, select:focus, textarea:focus {
                     </div>
                 </div>
                 <div class="version-card">
-                    <h3><i class="fas fa-info-circle"></i> Información de la versión <span class="version-badge">v5.2.2</span></h3>
+                    <h3><i class="fas fa-info-circle"></i> Información de la versión <span class="version-badge">v5.2.3</span></h3>
                     <div class="version-info">
                         <div class="version-info-item"><div class="label">Nombre</div><div class="valor">Registro PDA</div></div>
-                        <div class="version-info-item"><div class="label">Versión</div><div class="valor">5.2.2</div></div>
+                        <div class="version-info-item"><div class="label">Versión</div><div class="valor">5.2.3</div></div>
                         <div class="version-info-item"><div class="label">Fecha de lanzamiento</div><div class="valor">Actual</div></div>
                         <div class="version-info-item"><div class="label">Estado</div><div class="valor" style="color:var(--color-verde);">● Estable</div></div>
                     </div>
                     <div class="changelog-section">
-                        <h4><i class="fas fa-code-branch"></i> Novedades en esta versión (v5.2.2)</h4>
+                        <h4><i class="fas fa-code-branch"></i> Novedades en esta versión (v5.2.3)</h4>
+                        <div class="changelog-item"><div class="changelog-icono"><i class="fas fa-eye"></i></div><div class="changelog-contenido"><div class="changelog-titulo">Corregido: el texto del contrato salía casi invisible al imprimir</div><div class="changelog-desc">La hoja del contrato usa las mismas secciones que la app, y esas secciones tienen una <strong>animación de entrada</strong>. Al esperar al logo antes de abrir el asistente, la impresión atrapaba la hoja <strong>a media animación</strong> y el texto se veía casi blanco. Ahora la hoja impresa <strong>no se anima</strong> y todo su contenido sale al 100 % de opacidad desde el primer cuadro.</div></div></div>
                         <div class="changelog-item"><div class="changelog-icono"><i class="fas fa-image"></i></div><div class="changelog-contenido"><div class="changelog-titulo">El logo va dentro del archivo: contratos y comprobantes completos sin internet</div><div class="changelog-desc">El logo ya no se descarga de internet: va <strong>incrustado en el propio archivo</strong> y también se usa en la pantalla de acceso, la barra lateral y el icono de la pestaña. Así se puede <strong>imprimir un contrato o descargar un comprobante sin conexión</strong> y el logo aparece igual. Pesa alrededor de 34 KB y no cambia nada más.</div></div></div>
                         <div class="changelog-item"><div class="changelog-icono"><i class="fas fa-print"></i></div><div class="changelog-contenido"><div class="changelog-titulo">Imprimir el contrato: completo, en la primera hoja y con el logo</div><div class="changelog-desc">Al terminar de registrar un contrato y mandarlo a imprimir enseguida, el asistente de impresión abría con una <strong>hoja vacía delante</strong> (la aplicación entera se colaba en la impresión y ocupaba la primera página) y el <strong>logo no aparecía</strong> hasta recargar. Ahora se imprime <strong>solo la hoja del contrato</strong>, se espera a que el logo esté cargado antes de abrir el asistente, y el contrato recién guardado <strong>ya no desaparece de la lista</strong> mientras la nube confirma el guardado.</div></div></div>
                         <div class="changelog-item"><div class="changelog-icono"><i class="fas fa-database"></i></div><div class="changelog-contenido"><div class="changelog-titulo">Contratos y pagos en registros propios</div><div class="changelog-desc">Los contratos viven ahora en <strong>contratos/</strong> y cada pago o cargo en <strong>movimientos/</strong>, separado del cliente. Un conflicto en el teléfono o las notas del cliente ya no puede bloquear un pago. Los movimientos no se borran: se anulan con estado y auditoría. Durante la transición se sigue guardando también la copia anidada, así la v5.1.0 puede volver a leer los datos.</div></div></div>
@@ -3047,8 +3062,8 @@ input:focus, select:focus, textarea:focus {
         /* ═══════════════════════════════════════════════════════════ */
         /* @JS-CONFIG — Configuración y constantes globales             */
         /* ═══════════════════════════════════════════════════════════ */
-        var VERSION = '5.2.2';
-        var BUILD_APP = '2026-11-30.2';
+        var VERSION = '5.2.3';
+        var BUILD_APP = '2026-11-30.3';
         var DOMINIO_CORREO_PERMITIDO = '';
         var PROVEEDOR_LOGIN = 'google.com';
         var CLAVE_PENDIENTES_OUTBOX = '__pda_outbox_pendientes__';

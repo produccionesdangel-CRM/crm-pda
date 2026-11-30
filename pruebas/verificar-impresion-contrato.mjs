@@ -190,6 +190,14 @@ async function main() {
     })()`));
     revisar(!!layout.app && layout.app.display === 'none', 'la app NO se imprime (display:none)');
     revisar(!!layout.cont && layout.cont.top === 0, 'la hoja del contrato empieza en la primera página');
+    const seccion = JSON.parse(await evaluar(cdp, `(function () {
+      var s = document.querySelector('.hoja-contrato .seccion');
+      if (!s) return JSON.stringify({ hay: false });
+      var cs = getComputedStyle(s);
+      return JSON.stringify({ hay: true, animacion: cs.animationName, opacidad: cs.opacity });
+    })()`));
+    revisar(seccion.hay && seccion.animacion === 'none' && seccion.opacidad === '1',
+      'las secciones del contrato no se animan: el texto sale sólido al imprimir (antes salía casi blanco)');
 
     const pdf = await cdp.enviar('Page.printToPDF', { printBackground: true, preferCSSPageSize: true });
     const paginas = (Buffer.from(pdf.data, 'base64').toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
